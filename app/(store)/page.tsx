@@ -2,6 +2,16 @@ import { getProducts, getActiveBanners, getCategories } from '@/lib/data'
 import ProductCard from '@/components/ProductCard'
 import HeroCarousel from '@/components/HeroCarousel'
 import Link from 'next/link'
+import type { Metadata } from 'next'
+import { site } from '@/lib/site'
+import { localBusinessJsonLd, pageMetadata } from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
+
+export const metadata: Metadata = pageMetadata({
+  absoluteTitle: `${site.name} | ${site.tagline}`,
+  description: site.seoDescription,
+  path: '/',
+})
 
 // Lee siempre datos frescos de la BD (categorías, banners, productos)
 // para reflejar los cambios hechos desde el admin sin necesidad de rebuild.
@@ -16,6 +26,9 @@ export default async function Home() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-12">
+      <JsonLd data={localBusinessJsonLd()} />
+      {/* Título principal para buscadores y lectores de pantalla (visualmente lo cubre el banner) */}
+      <h1 className="sr-only">{site.name}: {site.tagline}</h1>
 
       {/* 1. HERO CARRUSEL (banners administrables desde el admin) */}
       <HeroCarousel banners={banners} />

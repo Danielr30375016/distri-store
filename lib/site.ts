@@ -11,6 +11,13 @@ export const site = {
   address: 'Cll 17 # 103A - 33',
   city: 'Bogotá, Colombia',
   hours: 'Lun a Sáb: 8:00 a.m. – 6:00 p.m.',
+  // Mismo horario en formato de Google (datos estructurados). Mantener sincronizado con `hours`.
+  openingHoursSchema: ['Mo-Sa 08:00-18:00'],
+
+  // Textos para buscadores y redes sociales (SEO)
+  tagline: 'Ferretería y herramientas en Bogotá',
+  seoDescription:
+    'Ferretería en Bogotá: herramientas manuales y eléctricas, materiales y suministros. Compra en línea con pago seguro (PSE, Nequi y tarjetas) o pide por WhatsApp.',
 
   // Coordenadas de la sede (para el mapa de OpenStreetMap)
   // Reemplazá lat/lng por las de tu local. Podés obtenerlas en https://www.openstreetmap.org

@@ -2,6 +2,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useCart } from '../src/context/CartContext'
+import { productPath } from '../lib/seo'
 
 interface ProductProps {
   id: number
@@ -14,6 +15,7 @@ interface ProductProps {
 }
 
 export default function ProductCard({ id, name, price, images = [], discount = 0, stock: stockFlag = true, quantity }: ProductProps) {
+  const href = productPath({ id, name })
   // El checkout valida la cantidad disponible: un producto con stock=true pero cantidad 0
   // no se puede comprar, así que se muestra como agotado.
   const stock = stockFlag && (quantity === undefined || quantity > 0)
@@ -37,7 +39,7 @@ export default function ProductCard({ id, name, price, images = [], discount = 0
             -{discount}% OFF
           </div>
         )}
-        <Link href={`/productos/${id}`}>
+        <Link href={href}>
           <Image
             src={cover ?? "https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?w=500"}
             alt={name}
@@ -50,7 +52,7 @@ export default function ProductCard({ id, name, price, images = [], discount = 0
 
       {/* DETALLES */}
       <div className="p-5 flex flex-col flex-grow">
-        <Link href={`/productos/${id}`}>
+        <Link href={href}>
           <h3 className="text-gray-900 dark:text-neutral-100 font-bold text-lg mb-2 group-hover:text-orange-500 transition-colors line-clamp-2 uppercase tracking-tighter">
             {name}
           </h3>
