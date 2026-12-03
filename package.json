@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "tsx prisma/seed.ts",
+    "db:categorias": "tsx prisma/seed-categorias.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

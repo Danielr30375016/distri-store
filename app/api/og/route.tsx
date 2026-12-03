@@ -25,7 +25,7 @@ export async function GET() {
         </div>
         <div style={{ fontSize: 44, marginTop: 24, color: '#e5e5e5' }}>{site.tagline}</div>
         <div style={{ display: 'flex', fontSize: 30, marginTop: 48, color: '#a3a3a3' }}>
-          Herramientas · Materiales · Suministros — Pago seguro en línea
+          Ferretería · Eléctricos · Herramientas — Al por mayor y al detal
         </div>
         <div
           style={{

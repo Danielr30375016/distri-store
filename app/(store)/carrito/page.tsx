@@ -15,6 +15,13 @@ export default function CartPage() {
   const total = items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
 
   // FUNCIÓN PARA ENVIAR EL PEDIDO A WHATSAPP (opción manual alternativa)
+  // Cotización al por mayor: envía la lista sin precios para que el asesor dé precio por volumen
+  const handleWholesaleQuote = () => {
+    const lista = items.map(item => `- ${item.name} (x${item.quantity})`).join('\n')
+    const mensaje = `¡Hola! Quisiera una cotización AL POR MAYOR en ${site.name} para:\n\n${lista}\n\n¿Qué precio me pueden dar por volumen?`
+    window.open(`https://wa.me/${site.phoneWhatsapp}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener,noreferrer')
+  }
+
   const handleWhatsappCheckout = () => {
     const telefono = site.phoneWhatsapp
 
@@ -197,6 +204,13 @@ export default function CartPage() {
             className="w-full mt-3 bg-transparent border border-gray-200 dark:border-neutral-700 hover:border-orange-500 text-gray-600 dark:text-neutral-300 font-bold py-3 rounded-2xl transition-all uppercase text-xs flex items-center justify-center gap-2"
           >
             O finalizar por WhatsApp 📲
+          </button>
+
+          <button
+            onClick={handleWholesaleQuote}
+            className="w-full mt-3 bg-transparent border-2 border-green-600 text-green-700 dark:text-green-400 hover:bg-green-600 hover:text-white font-black py-3 rounded-2xl transition-all uppercase text-xs flex items-center justify-center gap-2"
+          >
+            🏢 Cotizar este pedido al por mayor
           </button>
 
           <p className="text-[10px] text-gray-400 dark:text-neutral-500 mt-6 text-center uppercase tracking-widest">

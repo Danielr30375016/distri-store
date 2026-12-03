@@ -15,9 +15,9 @@ export const site = {
   openingHoursSchema: ['Mo-Sa 08:00-18:00'],
 
   // Textos para buscadores y redes sociales (SEO)
-  tagline: 'Ferretería y herramientas en Bogotá',
+  tagline: 'Ferretería y material eléctrico en Bogotá',
   seoDescription:
-    'Ferretería en Bogotá: herramientas manuales y eléctricas, materiales y suministros. Compra en línea con pago seguro (PSE, Nequi y tarjetas) o pide por WhatsApp.',
+    'Ferretería y material eléctrico al por mayor y al detal en Bogotá: herramienta manual y eléctrica, eléctricos residenciales, comerciales e industriales. Compra en línea con pago seguro (PSE, Nequi y tarjetas) o cotiza por WhatsApp.',
 
   // Coordenadas de la sede (para el mapa de OpenStreetMap)
   // Reemplazá lat/lng por las de tu local. Podés obtenerlas en https://www.openstreetmap.org

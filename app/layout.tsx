@@ -18,8 +18,9 @@ export const metadata: Metadata = {
   description: site.seoDescription,
   applicationName: site.name,
   keywords: [
-    'ferretería', 'ferretería Bogotá', 'herramientas', 'herramientas eléctricas',
-    'herramientas manuales', 'materiales de construcción', 'suministros industriales', site.name,
+    'ferretería', 'ferretería Bogotá', 'ferretería al por mayor', 'material eléctrico',
+    'eléctricos residenciales', 'eléctricos comerciales', 'eléctricos industriales',
+    'herramienta manual', 'herramienta eléctrica', 'suministros industriales', site.name,
   ],
   openGraph: {
     type: 'website',

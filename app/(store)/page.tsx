@@ -47,7 +47,7 @@ export default async function Home() {
         {[
           { icon: '🏦', title: 'Transferencia', desc: 'Desde tu Banco' },
           { icon: '🛡️', title: 'Compra Segura', desc: 'Protección Total' },
-          { icon: '📦', title: 'Gran Catálogo', desc: 'Miles de Productos' },
+          { icon: '🏢', title: 'Mayor y Detal', desc: 'Precios por volumen' },
           { icon: '💬', title: 'Asesoría', desc: 'Expertos en Línea' },
         ].map((item) => (
           <div key={item.title} className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 p-4 md:p-6 rounded-2xl flex flex-col items-center text-center hover:border-orange-500/40 transition-all group shadow-sm dark:shadow-none">

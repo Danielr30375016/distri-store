@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useCart } from '@/src/context/CartContext'
 import type { Product } from '@/lib/data'
 import ProductCard from '@/components/ProductCard'
+import { whatsappLink } from '@/lib/whatsapp'
+import { absoluteUrl, productPath } from '@/lib/seo'
 
 // Parte interactiva de la ficha de producto (galería y botón de carrito).
 // Los datos llegan ya renderizados desde el servidor (page.tsx), así Google ve
@@ -156,6 +158,24 @@ export default function ProductDetail({ product, relacionados }: { product: Prod
           >
             {available ? 'AÑADIR AL CARRITO 🛒' : 'SIN STOCK'}
           </button>
+
+          {/* Ventas al por mayor: se cotizan con un asesor por WhatsApp (precio por volumen) */}
+          <a
+            href={whatsappLink(
+              `¡Hola! Quiero cotizar al por mayor:\n\n` +
+                `• Producto: ${product.name}${product.reference ? ` (Ref: ${product.reference})` : ''}\n` +
+                `• Cantidad aproximada: \n\n` +
+                `${absoluteUrl(productPath(product))}`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 py-3 px-8 rounded-2xl border-2 border-green-600 text-green-700 dark:text-green-400 hover:bg-green-600 hover:text-white font-black uppercase tracking-tighter text-sm text-center transition-all"
+          >
+            🏢 Cotizar al por mayor
+          </a>
+          <p className="mt-2 text-xs text-gray-400 dark:text-neutral-500">
+            ¿Compras por volumen? Te damos precio especial por WhatsApp.
+          </p>
         </div>
       </div>
 
