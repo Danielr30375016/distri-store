@@ -253,7 +253,7 @@ export default function CartPage() {
             </div>
             {isPickup ? (
               <p className="text-xs text-gray-500 dark:text-neutral-400">
-                Recoges en {site.address}, {site.city}. {site.hours}. Te avisamos por correo cuando esté listo.
+                Recoges en {site.address}, {site.city}. Horario: {site.hours.replace(/\.$/, "")}. Te avisamos por correo cuando esté listo.
               </p>
             ) : (
               <>
