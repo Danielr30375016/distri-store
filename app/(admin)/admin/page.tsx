@@ -634,6 +634,13 @@ export default function AdminPage() {
         </h1>
         <div className="flex items-center gap-3">
           <a
+            href="/admin/cuenta"
+            title="Cambiar contraseña"
+            className="bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 text-gray-700 dark:text-white font-bold px-4 py-2 rounded-xl text-sm uppercase tracking-tighter transition-all"
+          >
+            🔑 Cuenta
+          </a>
+          <a
             href="/admin/pedidos"
             className="bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 text-gray-700 dark:text-white font-bold px-4 py-2 rounded-xl text-sm uppercase tracking-tighter transition-all"
           >

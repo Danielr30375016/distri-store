@@ -57,6 +57,15 @@ model Subcategory {
   @@unique([categoryId, name])
 }
 
+// Contraseña del admin (una sola fila, id = 1). Se cambia desde /admin/cuenta o con
+// `npm run admin:password`. Si no existe la fila, se usa ADMIN_PASSWORD_HASH (Vercel).
+model AdminCredential {
+  id                Int      @id @default(1)
+  passwordHash      String
+  passwordChangedAt DateTime @default(now()) // las sesiones anteriores a esta fecha dejan de valer
+  updatedAt         DateTime @updatedAt
+}
+
 model LoginAttempt {
   id          Int      @id @default(autoincrement())
   ip          String   @unique

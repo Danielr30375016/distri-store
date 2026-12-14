@@ -47,13 +47,29 @@ export async function clearAdminSessionCookie() {
   cookieStore.delete(SESSION_COOKIE)
 }
 
-/** Verifica la sesión de admin a partir de las cookies de un Request de ruta API. */
+/**
+ * Verifica la sesión de admin a partir de las cookies de un Request de ruta API.
+ * Además de la firma, exige que la sesión se haya iniciado DESPUÉS del último cambio
+ * de contraseña: así, cambiarla cierra las sesiones abiertas en otros equipos.
+ */
 export async function requireAdmin(request: Request | NextRequest): Promise<boolean> {
   const cookieHeader = request.headers.get('cookie') ?? ''
   const match = cookieHeader.match(new RegExp(`${SESSION_COOKIE}=([^;]+)`))
   const token = match?.[1]
-  return verifyAdminSession(token)
+  if (!token) return false
+  try {
+    const { payload } = await jwtVerify(token, getSessionSecret())
+    if (payload.role !== 'admin') return false
+    // Import dinámico: proxy.ts también importa este archivo y no debe cargar la BD
+    const { getPasswordChangedAt } = await import('./adminCredential')
+    const changedAt = await getPasswordChangedAt()
+    if (changedAt && (payload.iat ?? 0) < Math.floor(changedAt.getTime() / 1000)) return false
+    return true
+  } catch {
+    return false
+  }
 }
+
 
 export { SESSION_COOKIE }
 

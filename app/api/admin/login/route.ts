@@ -8,6 +8,7 @@ import {
   registerFailedAttempt,
   clearFailedAttempts,
 } from '../../../../lib/auth'
+import { getAdminPasswordHash } from '../../../../lib/adminCredential'
 
 export async function POST(request: Request) {
   const ip = getClientIp(request)
@@ -21,7 +22,8 @@ export async function POST(request: Request) {
     }
 
     const { password } = await request.json()
-    const passwordHash = process.env.ADMIN_PASSWORD_HASH
+    // Primero la contraseña guardada en la base; si no hay, la de ADMIN_PASSWORD_HASH
+    const passwordHash = await getAdminPasswordHash()
 
     if (!passwordHash) {
       return NextResponse.json({ error: 'ADMIN_PASSWORD_HASH no configurada' }, { status: 500 })

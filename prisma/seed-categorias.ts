@@ -5,9 +5,8 @@
 // Es SEGURO correrlo varias veces: solo crea lo que falta. No borra ni modifica
 // categorías existentes ni productos. Después se pueden renombrar, agregar o borrar
 // desde el admin (/admin → 🏷️ Categorías).
-import { config } from 'dotenv'
-config({ path: '.env.local' })
-config()
+// Primero las variables de entorno (antes de importar la base de datos)
+import './load-env'
 
 import { prisma } from '../lib/db'
 
