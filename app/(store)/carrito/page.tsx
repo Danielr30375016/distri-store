@@ -214,7 +214,8 @@ export default function CartPage() {
               <input
                 type="text"
                 inputMode="numeric"
-                placeholder="Número de documento (para la factura)"
+                placeholder="N.º de documento"
+                title="Número de documento para la factura electrónica"
                 value={customer.documentNumber}
                 onChange={e => setCustomer({ ...customer, documentNumber: e.target.value })}
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white"
