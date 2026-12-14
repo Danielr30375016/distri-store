@@ -2,6 +2,17 @@ import { getProducts, getActiveBanners, getCategories } from '@/lib/data'
 import ProductCard from '@/components/ProductCard'
 import HeroCarousel from '@/components/HeroCarousel'
 import Link from 'next/link'
+import type { Metadata } from 'next'
+import { site } from '@/lib/site'
+import { localBusinessJsonLd, pageMetadata } from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
+import { whatsappLink } from '@/lib/whatsapp'
+
+export const metadata: Metadata = pageMetadata({
+  absoluteTitle: `${site.name} | ${site.tagline}`,
+  description: site.seoDescription,
+  path: '/',
+})
 
 // Lee siempre datos frescos de la BD (categorías, banners, productos)
 // para reflejar los cambios hechos desde el admin sin necesidad de rebuild.
@@ -16,16 +27,29 @@ export default async function Home() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-12">
+      <JsonLd data={localBusinessJsonLd()} />
+      {/* Título principal para buscadores y lectores de pantalla (visualmente lo cubre el banner) */}
+      <h1 className="sr-only">{site.name}: {site.tagline}</h1>
 
       {/* 1. HERO CARRUSEL (banners administrables desde el admin) */}
       <HeroCarousel banners={banners} />
 
       {/* 2. BOTONES DE ACCESO RÁPIDO (Personalidad DistriStore) */}
       <div className="flex flex-wrap gap-4 justify-center">
-        {['🔥 Lo más vendido', '🏷️ Ofertas del mes', '🆕 Recién llegados', ].map((label) => (
-          <button key={label} className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 hover:border-orange-500 text-gray-700 dark:text-white px-6 py-2 rounded-full text-sm font-bold transition-all hover:bg-orange-50 dark:hover:bg-neutral-800 shadow-sm dark:shadow-none">
+        {[
+          { label: '🏷️ Ofertas del mes', href: '/productos?oferta=1' },
+          { label: '🔌 Eléctricos', href: `/productos?categoria=${encodeURIComponent('Eléctricos')}` },
+          { label: '🛠️ Herramientas', href: `/productos?categoria=${encodeURIComponent('Herramienta eléctrica')}` },
+          { label: '🏢 Ventas al por mayor', href: whatsappLink(`¡Hola! Quiero información de compras al por mayor en ${site.name}.`) },
+        ].map(({ label, href }) => (
+          <Link
+            key={label}
+            href={href}
+            {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 hover:border-orange-500 text-gray-700 dark:text-white px-6 py-2 rounded-full text-sm font-bold transition-all hover:bg-orange-50 dark:hover:bg-neutral-800 shadow-sm dark:shadow-none"
+          >
             {label}
-          </button>
+          </Link>
         ))}
       </div>
 
@@ -34,7 +58,7 @@ export default async function Home() {
         {[
           { icon: '🏦', title: 'Transferencia', desc: 'Desde tu Banco' },
           { icon: '🛡️', title: 'Compra Segura', desc: 'Protección Total' },
-          { icon: '📦', title: 'Gran Catálogo', desc: 'Miles de Productos' },
+          { icon: '🏢', title: 'Mayor y Detal', desc: 'Precios por volumen' },
           { icon: '💬', title: 'Asesoría', desc: 'Expertos en Línea' },
         ].map((item) => (
           <div key={item.title} className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 p-4 md:p-6 rounded-2xl flex flex-col items-center text-center hover:border-orange-500/40 transition-all group shadow-sm dark:shadow-none">
@@ -98,6 +122,7 @@ export default async function Home() {
               images={p.images}
               discount={p.discount}
               stock={p.stock}
+              quantity={p.quantity}
             />
           ))}
         </div>
