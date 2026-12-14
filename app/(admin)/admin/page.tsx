@@ -788,10 +788,18 @@ export default function AdminPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center">
-                        {p.stock ? (
-                          <span className="bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 text-xs font-black px-2 py-1 rounded-full">En stock</span>
+                        {/* Igual que la tienda: con cantidad 0 el producto no se puede comprar */}
+                        {p.stock && p.quantity > 0 ? (
+                          <span className="whitespace-nowrap bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 text-xs font-black px-2 py-1 rounded-full">En stock</span>
+                        ) : p.stock ? (
+                          <span
+                            title="Está activo pero con cantidad 0: en la tienda sale como agotado"
+                            className="whitespace-nowrap bg-yellow-100 dark:bg-yellow-950 text-yellow-700 dark:text-yellow-400 text-xs font-black px-2 py-1 rounded-full"
+                          >
+                            Sin unidades
+                          </span>
                         ) : (
-                          <span className="bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-400 text-xs font-black px-2 py-1 rounded-full">Agotado</span>
+                          <span className="whitespace-nowrap bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-400 text-xs font-black px-2 py-1 rounded-full">Agotado</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
