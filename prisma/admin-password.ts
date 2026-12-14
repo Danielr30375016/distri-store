@@ -4,9 +4,8 @@
 //   npm run admin:password
 //
 // Usa la DATABASE_URL de .env.local (o .env). Pide la contraseña dos veces sin mostrarla.
-import { config } from 'dotenv'
-config({ path: '.env.local' })
-config()
+// Primero las variables de entorno (antes de importar la base de datos)
+import './load-env'
 
 import readline from 'node:readline'
 import { setAdminPassword, validateNewPassword } from '../lib/adminCredential'
