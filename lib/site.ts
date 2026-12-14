@@ -11,6 +11,17 @@ export const site = {
   address: 'Cll 17 # 103A - 33',
   city: 'Bogotá, Colombia',
   hours: 'Lun a Sáb: 8:00 a.m. – 6:00 p.m.',
+  // Mismo horario en formato de Google (datos estructurados). Mantener sincronizado con `hours`.
+  openingHoursSchema: ['Mo-Sa 08:00-18:00'],
+
+  // Envíos: el costo se confirma según tamaño y ciudad (pedidos grandes los lleva el
+  // dueño; los pequeños van por transportadora). No se suma al pago en línea.
+  shippingNote: 'El costo del envío se confirma por WhatsApp o correo según el tamaño del pedido y la ciudad. También puedes recoger en tienda sin costo.',
+
+  // Textos para buscadores y redes sociales (SEO)
+  tagline: 'Ferretería y material eléctrico en Bogotá',
+  seoDescription:
+    'Ferretería y material eléctrico al por mayor y al detal en Bogotá: herramienta manual y eléctrica, eléctricos residenciales, comerciales e industriales. Compra en línea con pago seguro (PSE, Nequi y tarjetas) o cotiza por WhatsApp.',
 
   // Coordenadas de la sede (para el mapa de OpenStreetMap)
   // Reemplazá lat/lng por las de tu local. Podés obtenerlas en https://www.openstreetmap.org

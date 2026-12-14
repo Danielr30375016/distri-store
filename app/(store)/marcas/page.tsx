@@ -1,5 +1,14 @@
 import Link from 'next/link'
 import { getBrands, getProducts } from '@/lib/data'
+import type { Metadata } from 'next'
+import { site } from '@/lib/site'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Marcas de herramientas',
+  description: `Marcas de herramientas y materiales que encuentras en ${site.name}, ferretería en Bogotá.`,
+  path: '/marcas',
+})
 
 // Datos siempre frescos para reflejar cambios del admin sin rebuild.
 export const dynamic = 'force-dynamic'
