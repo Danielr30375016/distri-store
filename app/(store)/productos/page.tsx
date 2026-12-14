@@ -65,7 +65,18 @@ export default async function CatalogPage({
   const [products, banners] = await Promise.all([getProducts(), getActiveBanners()])
   const params = searchParams ? await searchParams : undefined
 
+  // Título principal (H1) para Google y lectores de pantalla, según el filtro
+  const h1 = params?.categoria
+    ? `${params.categoria} en Bogotá`
+    : params?.marca
+      ? `Productos ${params.marca}`
+      : params?.oferta === '1' || params?.oferta === 'true'
+        ? 'Ofertas en herramientas y material eléctrico'
+        : `Catálogo de ${site.name}: ferretería y material eléctrico`
+
   return (
+    <>
+    <h1 className="sr-only">{h1}</h1>
     <CatalogClient
       products={products}
       banners={banners}
@@ -75,5 +86,6 @@ export default async function CatalogPage({
       initialSearch={params?.q ?? ''}
       initialOffers={params?.oferta === '1' || params?.oferta === 'true'}
     />
+    </>
   )
 }

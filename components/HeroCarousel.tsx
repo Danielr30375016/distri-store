@@ -29,7 +29,7 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
   }, [slides.length, next])
 
   return (
-    <section className="relative w-full h-[350px] md:h-[500px] rounded-3xl overflow-hidden group shadow-2xl shadow-orange-900/10">
+    <section className="relative w-full h-[440px] md:h-[500px] rounded-3xl overflow-hidden group shadow-2xl shadow-orange-900/10">
       {slides.map((b, i) => (
         <div
           key={b.id}
@@ -43,25 +43,25 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
             className="object-cover"
             priority={i === 0}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-neutral-950/90 via-neutral-900/60 to-transparent flex flex-col justify-center p-8 md:p-16">
+          <div className="absolute inset-0 bg-gradient-to-r from-neutral-950/90 via-neutral-900/60 to-transparent flex flex-col justify-center px-6 pt-6 pb-12 md:p-16">
             {b.isPromo && (
-              <span className="text-orange-500 font-bold tracking-widest text-sm mb-2 uppercase italic">
+              <span className="text-orange-500 font-bold tracking-widest text-xs md:text-sm mb-2 uppercase italic">
                 Promoción Exclusiva
               </span>
             )}
             {b.title && (
-              <h2 className="text-3xl md:text-5xl font-black text-white mb-4 max-w-xl leading-tight tracking-tighter uppercase">
+              <h2 className="text-2xl sm:text-3xl md:text-5xl font-black text-white mb-4 max-w-xl leading-tight tracking-tighter uppercase line-clamp-4 md:line-clamp-5">
                 {b.title}
               </h2>
             )}
             {b.isPromo && b.price != null && (
-              <p className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500 text-3xl md:text-4xl font-black mb-6">
+              <p className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500 text-2xl md:text-4xl font-black mb-4 md:mb-6">
                 ${b.price.toLocaleString('es-CO')}
               </p>
             )}
             <Link
               href="/productos?oferta=1"
-              className="bg-orange-600 hover:bg-orange-500 text-black font-black py-4 px-10 rounded-xl w-fit transition-all transform hover:-translate-y-1 shadow-lg shadow-orange-900/50 uppercase tracking-tighter"
+              className="bg-orange-600 hover:bg-orange-500 text-black font-black py-3 px-6 md:py-4 md:px-10 text-sm md:text-base rounded-xl w-fit transition-all transform hover:-translate-y-1 shadow-lg shadow-orange-900/50 uppercase tracking-tighter"
             >
               Ver Ofertas Ahora
             </Link>
