@@ -8,7 +8,18 @@ import { useState } from 'react'
 export default function CartPage() {
   const { items, removeFromCart, clearCart, updateQuantity, hydrated } = useCart()
 
-  const [customer, setCustomer] = useState({ customerName: '', phone: '', email: '', address: '' })
+  const [customer, setCustomer] = useState({
+    customerName: '',
+    phone: '',
+    email: '',
+    documentType: 'CC',
+    documentNumber: '',
+    invoiceName: '',
+    deliveryMethod: 'SHIPPING' as 'SHIPPING' | 'PICKUP',
+    city: 'Bogotá',
+    address: '',
+  })
+  const isPickup = customer.deliveryMethod === 'PICKUP'
   const [submitting, setSubmitting] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
 
@@ -37,7 +48,14 @@ export default function CartPage() {
 
   const handlePayCheckout = async () => {
     setCheckoutError(null)
-    if (!customer.customerName.trim() || !customer.phone.trim() || !customer.email.trim() || !customer.address.trim()) {
+    if (
+      !customer.customerName.trim() ||
+      !customer.phone.trim() ||
+      !customer.email.trim() ||
+      !customer.documentNumber.trim() ||
+      (!isPickup && (!customer.address.trim() || !customer.city.trim())) ||
+      (customer.documentType === 'NIT' && !customer.invoiceName.trim())
+    ) {
       setCheckoutError('Completa todos los datos de contacto y entrega.')
       return
     }
@@ -147,7 +165,9 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between text-gray-500 dark:text-neutral-400">
               <span>Envío</span>
-              <span className="text-green-500 font-bold italic">Gratis</span>
+              <span className="font-bold italic text-gray-500 dark:text-neutral-400">
+                {isPickup ? <span className="text-green-500">Gratis (recoges en tienda)</span> : 'Por confirmar'}
+              </span>
             </div>
           </div>
 
@@ -178,13 +198,81 @@ export default function CartPage() {
               onChange={e => setCustomer({ ...customer, email: e.target.value })}
               className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white"
             />
-            <textarea
-              placeholder="Dirección de entrega (incluye barrio y ciudad)"
-              value={customer.address}
-              onChange={e => setCustomer({ ...customer, address: e.target.value })}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white resize-none"
-              rows={2}
-            />
+            {/* Datos para la factura electrónica */}
+            <div className="flex gap-2">
+              <select
+                value={customer.documentType}
+                onChange={e => setCustomer({ ...customer, documentType: e.target.value })}
+                aria-label="Tipo de documento"
+                className="px-3 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white"
+              >
+                <option value="CC">CC</option>
+                <option value="CE">CE</option>
+                <option value="NIT">NIT</option>
+                <option value="PP">Pasaporte</option>
+              </select>
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="Número de documento (para la factura)"
+                value={customer.documentNumber}
+                onChange={e => setCustomer({ ...customer, documentNumber: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white"
+              />
+            </div>
+            {customer.documentType === 'NIT' && (
+              <input
+                type="text"
+                placeholder="Razón social de la empresa"
+                value={customer.invoiceName}
+                onChange={e => setCustomer({ ...customer, invoiceName: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white"
+              />
+            )}
+
+            {/* Entrega */}
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                ['SHIPPING', '🚚 Envío'],
+                ['PICKUP', '🏪 Recoger en tienda'],
+              ] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setCustomer({ ...customer, deliveryMethod: value })}
+                  className={`py-3 rounded-xl text-xs font-black uppercase border transition-all ${
+                    customer.deliveryMethod === value
+                      ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/30 text-orange-600'
+                      : 'border-gray-200 dark:border-neutral-700 text-gray-500 dark:text-neutral-400'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {isPickup ? (
+              <p className="text-xs text-gray-500 dark:text-neutral-400">
+                Recoges en {site.address}, {site.city}. {site.hours}. Te avisamos por correo cuando esté listo.
+              </p>
+            ) : (
+              <>
+                <input
+                  type="text"
+                  placeholder="Ciudad"
+                  value={customer.city}
+                  onChange={e => setCustomer({ ...customer, city: e.target.value })}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white"
+                />
+                <textarea
+                  placeholder="Dirección de entrega (incluye barrio)"
+                  value={customer.address}
+                  onChange={e => setCustomer({ ...customer, address: e.target.value })}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white resize-none"
+                  rows={2}
+                />
+                <p className="text-xs text-gray-500 dark:text-neutral-400">{site.shippingNote}</p>
+              </>
+            )}
           </div>
 
           {checkoutError && (

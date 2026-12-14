@@ -4,7 +4,18 @@ import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/src/context/CartContext'
 
+const FULFILLMENT_STEPS = [
+  { key: 'NEW', label: 'Pagado' },
+  { key: 'PREPARING', label: 'En preparación' },
+  { key: 'SHIPPED', label: 'Enviado' },
+  { key: 'DELIVERED', label: 'Entregado' },
+] as const
+
 interface OrderView {
+  deliveryMethod?: 'SHIPPING' | 'PICKUP'
+  fulfillmentStatus?: 'NEW' | 'PREPARING' | 'SHIPPED' | 'DELIVERED'
+  carrier?: string | null
+  trackingNumber?: string | null
   reference: string
   status: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED'
   total: number
@@ -89,6 +100,34 @@ function OrderStatus() {
         </h1>
         <p className={`font-bold uppercase text-sm ${status.color}`}>{status.text}</p>
         <p className="text-sm text-gray-500 dark:text-neutral-400 mt-2 mb-8">{status.help}</p>
+
+        {/* Seguimiento del envío (solo pedidos pagados) */}
+        {order.status === 'PAID' && order.fulfillmentStatus && (
+          <div className="mb-8">
+            <div className="flex items-center gap-1 mb-3">
+              {FULFILLMENT_STEPS.map((step, i) => {
+                const current = FULFILLMENT_STEPS.findIndex(s => s.key === order.fulfillmentStatus)
+                const done = i <= current
+                const label =
+                  step.key === 'SHIPPED' && order.deliveryMethod === 'PICKUP' ? 'Listo para recoger' : step.label
+                return (
+                  <div key={step.key} className="flex-1 text-center">
+                    <div className={`h-2 rounded-full mb-1 ${done ? 'bg-green-500' : 'bg-gray-200 dark:bg-neutral-700'}`} />
+                    <span className={`text-[10px] md:text-xs font-bold uppercase ${done ? 'text-green-600 dark:text-green-400' : 'text-gray-400'}`}>
+                      {label}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+            {(order.carrier || order.trackingNumber) && (
+              <p className="text-sm text-gray-600 dark:text-neutral-300">
+                {order.carrier && <>Transportadora: <b>{order.carrier}</b>. </>}
+                {order.trackingNumber && <>Guía: <b>{order.trackingNumber}</b></>}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="space-y-3 mb-6">
           {order.items.map((item, i) => (

@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 
 type Status = 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED'
+type Fulfillment = 'NEW' | 'PREPARING' | 'SHIPPED' | 'DELIVERED'
 
 interface Order {
   id: number
@@ -17,7 +18,26 @@ interface Order {
   wompiReference: string | null
   createdAt: string
   items: { id: number; name: string; price: number; quantity: number }[]
+  documentType: string | null
+  documentNumber: string | null
+  invoiceName: string | null
+  city: string | null
+  deliveryMethod: 'SHIPPING' | 'PICKUP'
+  fulfillmentStatus: Fulfillment
+  shippingCost: number
+  carrier: string | null
+  trackingNumber: string | null
+  adminNotes: string | null
 }
+
+const FULFILLMENT_UI: Record<Fulfillment, { label: string; cls: string }> = {
+  NEW: { label: 'Por despachar', cls: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300' },
+  PREPARING: { label: 'En preparación', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' },
+  SHIPPED: { label: 'Enviado', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
+  DELIVERED: { label: 'Entregado', cls: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' },
+}
+
+const CARRIERS = ['Domicilio propio', 'Servientrega', 'Coordinadora', 'Interrapidísimo', 'Envía', 'Otra']
 
 const STATUS_UI: Record<Status, { label: string; cls: string }> = {
   PENDING: { label: 'Pendiente', cls: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300' },
@@ -116,6 +136,11 @@ export default function AdminOrdersPage() {
                   <span className={`px-2 py-1 rounded-lg text-xs font-black uppercase ${STATUS_UI[o.status].cls}`}>
                     {STATUS_UI[o.status].label}
                   </span>
+                  {o.status === 'PAID' && (
+                    <span className={`px-2 py-1 rounded-lg text-xs font-black uppercase ${FULFILLMENT_UI[o.fulfillmentStatus].cls}`}>
+                      {o.deliveryMethod === 'PICKUP' && o.fulfillmentStatus === 'SHIPPED' ? 'Listo p/ recoger' : FULFILLMENT_UI[o.fulfillmentStatus].label}
+                    </span>
+                  )}
                   <span className="font-mono text-xs text-gray-500 dark:text-neutral-400">{o.reference}</span>
                   <span className="font-bold">{o.customerName}</span>
                   <span className="text-xs text-gray-400">{new Date(o.createdAt).toLocaleString('es-CO')}</span>
@@ -126,7 +151,14 @@ export default function AdminOrdersPage() {
                     <div className="space-y-1">
                       <p><b>Teléfono:</b> {o.phone}</p>
                       <p><b>Email:</b> {o.email}</p>
-                      <p><b>Dirección:</b> {o.address}</p>
+                      <p>
+                        <b>Entrega:</b>{' '}
+                        {o.deliveryMethod === 'PICKUP' ? 'Recoge en tienda' : `${o.address}${o.city ? `, ${o.city}` : ''}`}
+                      </p>
+                      <p>
+                        <b>Factura:</b> {o.documentType ?? '—'} {o.documentNumber ?? ''}
+                        {o.invoiceName ? ` · ${o.invoiceName}` : ''}
+                      </p>
                       <p><b>Método de pago:</b> {o.paymentMethod ?? '—'}</p>
                       <p><b>Transacción Wompi:</b> <span className="font-mono text-xs">{o.wompiReference ?? '—'}</span></p>
                       <a
@@ -145,6 +177,7 @@ export default function AdminOrdersPage() {
                           <span>{cop(i.price * i.quantity)}</span>
                         </div>
                       ))}
+                      {o.status === 'PAID' && <FulfillmentForm order={o} onSaved={load} />}
                       {o.status === 'PENDING' && (
                         <button onClick={() => cancel(o)} className="mt-4 text-xs font-bold uppercase text-red-500 hover:underline">
                           Cancelar pedido y devolver stock
@@ -166,6 +199,106 @@ export default function AdminOrdersPage() {
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Despacho de un pedido pagado: estado, transportadora, guía y costo del envío. */
+function FulfillmentForm({ order, onSaved }: { order: Order; onSaved: () => void }) {
+  const [form, setForm] = useState({
+    fulfillmentStatus: order.fulfillmentStatus,
+    carrier: order.carrier ?? '',
+    trackingNumber: order.trackingNumber ?? '',
+    shippingCost: String(order.shippingCost ?? 0),
+    adminNotes: order.adminNotes ?? '',
+  })
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState('')
+
+  async function save() {
+    setSaving(true)
+    setMsg('')
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'fulfillment',
+          ...form,
+          shippingCost: Number(form.shippingCost.replace(/\D/g, '')) || 0,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setMsg(data.error ?? 'No se pudo guardar')
+        return
+      }
+      setMsg(data.emailed ? 'Guardado. Se le avisó al cliente por correo.' : 'Guardado.')
+      onSaved()
+    } catch {
+      setMsg('Error de conexión')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const input = 'w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm'
+  const isPickup = order.deliveryMethod === 'PICKUP'
+
+  return (
+    <div className="mt-4 p-3 rounded-xl border border-gray-200 dark:border-neutral-800 space-y-2">
+      <p className="text-xs font-black uppercase tracking-widest text-gray-500">Despacho</p>
+      <select
+        value={form.fulfillmentStatus}
+        onChange={e => setForm({ ...form, fulfillmentStatus: e.target.value as Fulfillment })}
+        className={input}
+      >
+        <option value="NEW">Por despachar</option>
+        <option value="PREPARING">En preparación</option>
+        <option value="SHIPPED">{isPickup ? 'Listo para recoger' : 'Enviado'}</option>
+        <option value="DELIVERED">Entregado</option>
+      </select>
+      {!isPickup && (
+        <>
+          <select value={form.carrier} onChange={e => setForm({ ...form, carrier: e.target.value })} className={input}>
+            <option value="">Transportadora…</option>
+            {CARRIERS.map(c => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          <input
+            placeholder="Número de guía"
+            value={form.trackingNumber}
+            onChange={e => setForm({ ...form, trackingNumber: e.target.value })}
+            className={input}
+          />
+          <input
+            placeholder="Costo del envío (COP)"
+            inputMode="numeric"
+            value={form.shippingCost}
+            onChange={e => setForm({ ...form, shippingCost: e.target.value })}
+            className={input}
+          />
+        </>
+      )}
+      <textarea
+        placeholder="Notas internas (no las ve el cliente)"
+        value={form.adminNotes}
+        onChange={e => setForm({ ...form, adminNotes: e.target.value })}
+        className={`${input} resize-none`}
+        rows={2}
+      />
+      <button
+        onClick={save}
+        disabled={saving}
+        className="w-full bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-black font-black py-2 rounded-lg text-xs uppercase"
+      >
+        {saving ? 'Guardando…' : 'Guardar despacho'}
+      </button>
+      {msg && <p className="text-xs font-bold text-gray-600 dark:text-neutral-300">{msg}</p>}
+      <p className="text-[10px] text-gray-400">
+        Al cambiar el estado se le envía un correo al cliente. El costo del envío es para tu control; no se cobra en la página.
+      </p>
     </div>
   )
 }

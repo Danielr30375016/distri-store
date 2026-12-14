@@ -14,6 +14,10 @@ export const site = {
   // Mismo horario en formato de Google (datos estructurados). Mantener sincronizado con `hours`.
   openingHoursSchema: ['Mo-Sa 08:00-18:00'],
 
+  // Envíos: el costo se confirma según tamaño y ciudad (pedidos grandes los lleva el
+  // dueño; los pequeños van por transportadora). No se suma al pago en línea.
+  shippingNote: 'El costo del envío se confirma por WhatsApp o correo según el tamaño del pedido y la ciudad. También puedes recoger en tienda sin costo.',
+
   // Textos para buscadores y redes sociales (SEO)
   tagline: 'Ferretería y material eléctrico en Bogotá',
   seoDescription:

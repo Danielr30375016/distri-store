@@ -10,6 +10,11 @@ export interface CheckoutInput {
   phone: string
   email: string
   address: string
+  city: string
+  deliveryMethod: 'SHIPPING' | 'PICKUP'
+  documentType: string
+  documentNumber: string
+  invoiceName: string | null
   items: { productId: number; quantity: number }[]
 }
 
@@ -86,7 +91,12 @@ export async function createOrder(input: CheckoutInput) {
         customerName: input.customerName,
         phone: input.phone,
         email: input.email,
-        address: input.address,
+        address: input.deliveryMethod === 'PICKUP' ? 'Recoge en tienda' : input.address,
+        city: input.deliveryMethod === 'PICKUP' ? null : input.city,
+        deliveryMethod: input.deliveryMethod,
+        documentType: input.documentType,
+        documentNumber: input.documentNumber,
+        invoiceName: input.invoiceName,
         total,
         items: { create: orderItemsData },
       },
@@ -255,4 +265,35 @@ export async function listOrders(opts: { status?: string; page: number; pageSize
     prisma.order.count({ where }),
   ])
   return { orders, total }
+}
+
+export type FulfillmentUpdate = {
+  fulfillmentStatus: 'NEW' | 'PREPARING' | 'SHIPPED' | 'DELIVERED'
+  carrier: string | null
+  trackingNumber: string | null
+  shippingCost: number
+  adminNotes: string | null
+}
+
+/**
+ * Actualiza el despacho de un pedido PAGADO. Devuelve el pedido y si cambió el estado
+ * (para avisarle al cliente por correo solo cuando hay un cambio real).
+ */
+export async function updateFulfillment(id: number, data: FulfillmentUpdate) {
+  const order = await prisma.order.findUnique({ where: { id } })
+  if (!order) return { error: 'Pedido no encontrado' as const }
+  if (order.status !== 'PAID') return { error: 'Solo se puede despachar un pedido pagado' as const }
+
+  const changed = order.fulfillmentStatus !== data.fulfillmentStatus
+  const now = new Date()
+  const updated = await prisma.order.update({
+    where: { id },
+    data: {
+      ...data,
+      ...(data.fulfillmentStatus === 'SHIPPED' && !order.shippedAt ? { shippedAt: now } : {}),
+      ...(data.fulfillmentStatus === 'DELIVERED' && !order.deliveredAt ? { deliveredAt: now } : {}),
+    },
+    include: { items: true },
+  })
+  return { order: updated, changed }
 }

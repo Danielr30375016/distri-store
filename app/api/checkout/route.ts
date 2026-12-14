@@ -53,6 +53,9 @@ export async function POST(request: Request) {
       customerName: order.customerName,
       customerPhone: order.phone,
       address: order.address,
+      city: order.city,
+      legalIdType: order.documentType,
+      legalId: order.documentNumber,
     })
 
     return NextResponse.json({ reference: order.reference, total: order.total, paymentUrl }, { status: 201 })

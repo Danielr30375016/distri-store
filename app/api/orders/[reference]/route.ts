@@ -42,6 +42,11 @@ export async function GET(
       customerName: order.customerName.split(' ')[0], // solo el primer nombre
       createdAt: order.createdAt,
       items: order.items.map(i => ({ name: i.name, price: i.price, quantity: i.quantity })),
+      // Seguimiento del envío (sin datos personales)
+      deliveryMethod: order.deliveryMethod,
+      fulfillmentStatus: order.fulfillmentStatus,
+      carrier: order.carrier,
+      trackingNumber: order.trackingNumber,
     },
     { headers: { 'Cache-Control': 'no-store' } }
   )

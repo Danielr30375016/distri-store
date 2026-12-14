@@ -80,6 +80,7 @@ En local van en `.env.local`, que tiene prioridad sobre `.env`. En producción s
 | `NEXT_PUBLIC_SITE_URL` | Sí (pagos) | URL pública **sin `/` final**, por ejemplo `https://distristore.com`. Se usa en la redirección de Wompi y en los correos |
 | `RESEND_API_KEY` | No | Activa los correos. Si falta, los correos se omiten |
 | `ORDER_NOTIFICATIONS_FROM_EMAIL` | No | Remitente de los correos (de un dominio verificado en Resend) |
+| `ORDER_NOTIFICATIONS_TO_EMAIL` | No | A dónde llegan los avisos de pedidos pagados (ej. el Gmail de la empresa). Si falta, se usa `site.email` |
 
 > **Importante: el `$` del hash bcrypt.** Next.js interpreta `$` dentro de `.env` como una variable, así que un hash como `$2b$12$...` queda **vacío** y el login del admin falla con *"ADMIN_PASSWORD_HASH no configurada"*. En los archivos `.env` / `.env.local` hay que escapar cada `$` y usar comillas dobles:
 >
@@ -219,6 +220,29 @@ Reglas:
 - **Expiración:** los pedidos `PENDING` con más de **70 minutos** (60 del checkout más 10 de margen para webhooks rezagados) se cancelan solos y devuelven el stock. No hace falta un cron: se revisa en cada checkout y al abrir `/admin/pedidos`.
 - **Devolución única:** el stock se devuelve una sola vez por pedido (campo `stockReleased`).
 - **Monto que no coincide:** si Wompi reporta un monto distinto al esperado, el pedido **queda `PENDING`** y se registra `[wompi] MONTO NO COINCIDE` en los logs para revisarlo a mano.
+
+## Envíos y facturación
+
+**Checkout.** Además de nombre, teléfono y correo, el cliente da:
+- **Documento** (CC, CE, NIT o pasaporte), y **razón social** si es NIT. Son los datos para la factura electrónica.
+- **Forma de entrega:** 🚚 envío (ciudad y dirección) o 🏪 recoger en tienda.
+
+**El envío no se cobra en el pago en línea.** Se confirma con el cliente según el tamaño y la ciudad: los pedidos grandes los lleva el dueño y los pequeños van por transportadora. El texto que ve el cliente está en `site.shippingNote` (`lib/site.ts`).
+
+**Despacho** (`/admin/pedidos`, solo pedidos pagados):
+- Estados: *Por despachar → En preparación → Enviado (o "Listo para recoger") → Entregado*.
+- Se registran la transportadora, el número de guía, el **costo del envío** (para control interno) y notas internas.
+- **Cada cambio de estado le envía un correo al cliente**, con la guía si la hay.
+- El cliente ve una barra de progreso en `/pedido/<referencia>`.
+
+**Avisos al dueño (gratis, por correo):** al confirmarse un pago llega un correo con:
+- Los productos.
+- Los datos del cliente, con un botón para escribirle por WhatsApp.
+- La entrega y los **datos para la factura electrónica**.
+
+Ese correo va a `ORDER_NOTIFICATIONS_TO_EMAIL` (por ejemplo el Gmail de la empresa) o, si esa variable falta, a `site.email`. Para recibirlo como notificación en el celular basta con la app de Gmail.
+
+**Factura electrónica.** La emite el sistema contable de la empresa (Siigo, Alegra, el facturador de la DIAN, etc.) con los datos del correo de aviso, y ese sistema se la envía al cliente. La tienda no genera facturas.
 
 ## Panel de administración
 

@@ -94,25 +94,59 @@ export const subcategoryCreateSchema = z.object({
   name: trimmedString(120),
 })
 
-export const checkoutSchema = z.object({
-  customerName: trimmedString(150),
-  phone: z
-    .string()
-    .trim()
-    .min(7)
-    .max(20)
-    .regex(/^[+\d\s()-]+$/, 'Teléfono inválido'),
-  email: z.string().trim().toLowerCase().email().max(200),
-  address: trimmedString(300),
-  items: z
-    .array(
-      z.object({
-        productId: z.coerce.number().int().positive(),
-        quantity: z.coerce.number().int().min(1).max(99),
-      })
-    )
-    .min(1)
-    .max(50),
+export const DOCUMENT_TYPES = ['CC', 'CE', 'NIT', 'PP'] as const
+
+export const checkoutSchema = z
+  .object({
+    customerName: trimmedString(150),
+    phone: z
+      .string()
+      .trim()
+      .min(7)
+      .max(20)
+      .regex(/^[+\d\s()-]+$/, 'Teléfono inválido'),
+    email: z.string().trim().toLowerCase().email().max(200),
+    // Datos de facturación
+    documentType: z.enum(DOCUMENT_TYPES),
+    documentNumber: z
+      .string()
+      .trim()
+      .min(5, 'Documento inválido')
+      .max(20)
+      .regex(/^[0-9A-Za-z.-]+$/, 'Documento inválido'),
+    invoiceName: z.string().trim().max(150).optional().nullable().transform(v => (v ? v : null)),
+    // Entrega
+    deliveryMethod: z.enum(['SHIPPING', 'PICKUP']).default('SHIPPING'),
+    city: z.string().trim().max(100).optional().default(''),
+    address: z.string().trim().max(300).optional().default(''),
+    items: z
+      .array(
+        z.object({
+          productId: z.coerce.number().int().positive(),
+          quantity: z.coerce.number().int().min(1).max(99),
+        })
+      )
+      .min(1)
+      .max(50),
+  })
+  .superRefine((d, ctx) => {
+    if (d.deliveryMethod === 'SHIPPING') {
+      if (!d.address) ctx.addIssue({ code: 'custom', path: ['address'], message: 'Escribe la dirección de entrega' })
+      if (!d.city) ctx.addIssue({ code: 'custom', path: ['city'], message: 'Escribe la ciudad' })
+    }
+    if (d.documentType === 'NIT' && !d.invoiceName) {
+      ctx.addIssue({ code: 'custom', path: ['invoiceName'], message: 'Escribe la razón social de la empresa' })
+    }
+  })
+
+export type CheckoutData = z.infer<typeof checkoutSchema>
+
+export const fulfillmentSchema = z.object({
+  fulfillmentStatus: z.enum(['NEW', 'PREPARING', 'SHIPPED', 'DELIVERED']),
+  carrier: z.string().trim().max(80).optional().nullable().transform(v => (v ? v : null)),
+  trackingNumber: z.string().trim().max(80).optional().nullable().transform(v => (v ? v : null)),
+  shippingCost: z.coerce.number().int().min(0).max(10_000_000).default(0),
+  adminNotes: z.string().trim().max(1000).optional().nullable().transform(v => (v ? v : null)),
 })
 
 /** Convierte el id de la URL a entero positivo, o null si no es válido. */

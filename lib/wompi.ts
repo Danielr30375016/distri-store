@@ -104,6 +104,10 @@ export async function buildWompiCheckoutUrl(params: {
   customerName: string
   customerPhone: string
   address: string
+  city?: string | null
+  /** Documento del cliente (Wompi lo pide para PSE y lo muestra prellenado) */
+  legalIdType?: string | null
+  legalId?: string | null
 }): Promise<string> {
   const publicKey = process.env.NEXT_PUBLIC_WOMPI_PUBLIC_KEY
   if (!publicKey) throw new Error('NEXT_PUBLIC_WOMPI_PUBLIC_KEY no está definida')
@@ -130,6 +134,11 @@ export async function buildWompiCheckoutUrl(params: {
   url.searchParams.set('customer-data:phone-number', params.customerPhone.replace(/[^\d]/g, '').slice(-10))
   url.searchParams.set('shipping-address:address-line-1', params.address.slice(0, 200))
   url.searchParams.set('shipping-address:country', 'CO')
+  if (params.city) url.searchParams.set('shipping-address:city', params.city.slice(0, 100))
+  if (params.legalId && params.legalIdType) {
+    url.searchParams.set('customer-data:legal-id', params.legalId)
+    url.searchParams.set('customer-data:legal-id-type', params.legalIdType)
+  }
 
   return url.toString()
 }
