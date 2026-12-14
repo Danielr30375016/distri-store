@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:seed": "tsx prisma/seed.ts",
     "db:categorias": "tsx prisma/seed-categorias.ts",
+    "admin:password": "tsx prisma/admin-password.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
